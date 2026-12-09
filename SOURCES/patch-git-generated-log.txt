@@ -1,3 +1,29 @@
+commit 8e0762ce4603a12f792751587b2440572423469a
+Author:     Florian Weimer <fweimer@redhat.com>
+AuthorDate: Fri Nov 27 10:12:41 2026 +0100
+Commit:     Florian Weimer <fweimer@redhat.com>
+CommitDate: Fri Nov 27 10:41:03 2026 +0100
+
+    CVE-2026-136270: Privilege escalation in AT_SECURE programs using OUTPUT_CHARSET environment variable
+    
+    Resolves: RHEL-316664
+
+:000000 100644 00000000 99017e43 A	glibc-RHEL-316664-1.patch
+:000000 100644 00000000 64d30837 A	glibc-RHEL-316664-2.patch
+:000000 100644 00000000 7350de30 A	glibc-RHEL-316664-3.patch
+
+commit a86395cdd060df7b3f2eedbeb05fd7999538fafd
+Author:     Florian Weimer <fweimer@redhat.com>
+AuthorDate: Fri Nov 27 10:12:19 2026 +0100
+Commit:     Florian Weimer <fweimer@redhat.com>
+CommitDate: Fri Nov 27 10:12:19 2026 +0100
+
+    CVE-2026-84243: Arbitrary code execution via directory traversal in LANGUAGE environment variable
+    
+    Resolves: RHEL-297942
+
+:000000 100644 00000000 ebe5b8bb A	glibc-RHEL-297942.patch
+
 commit 6300ea01574f5aadd4133be58b9a6670274e1c9b
 Author:     Arjun Shankar <arjun@redhat.com>
 AuthorDate: Mon Oct 19 15:37:00 2026 +0200

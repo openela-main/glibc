@@ -1,0 +1,77 @@
+commit 9ef37798fa7dc2b10926742e3f3bd304a17a9ad1
+Author: Frédéric Bérat <fberat@redhat.com>
+Date:   Tue May 26 13:29:57 2026 +0200
+
+    test: Fix and stabilize tst-wcsmbs-clone-overflow test
+
+    The test tst-wcsmbs-clone-overflow was initially added to tests-static.
+    However, this causes the test to be unstable because gconv modules
+    dynamically load libc.so. Any discrepancy between the statically linked
+    version and the dynamically loaded one can lead to a crash.
+
+    By removing the test from tests-static, it relies on dynamic linking,
+    safely bypassing the dlopen crash. Since the test is now dynamically
+    linked, it cannot use the internal thread-local symbol
+    _NL_CURRENT_DATA(LC_CTYPE) because _nl_current_LC_CTYPE is hidden in
+    libc.so, leading to undefined references. Thus, the test now uses
+    newlocale and uselocale, safely extracting the locale data from the
+    returned locale_t object.
+
+    Furthermore, using newlocale requires the gconv-modules configuration to
+    be built and available so that the ISO8859-1.so module can be
+    dynamically loaded. Otherwise, glibc falls back to the built-in C locale
+    conversions, leaving __shlib_handle as NULL and silently bypassing the
+    reference counter increment.
+    A new Makefile fragment, gen-gconv-modules.mk, is introduced to ensure
+    the gconv-modules are built before the test runs, and an explicit check
+    for __shlib_handle != NULL is added to the test.
+
+    Reviewed-by: Carlos O'Donell <carlos@redhat.com>
+
+Conflicts:
+	localedata/Makefile
+	wcsmbs/Makefile
+	  (different set of tests downstream)
+	wcsmbs/tst-wcsmbs-clone-overflow.c
+	  (test does not exist downstream, skipped)
+
+diff --git a/gen-gconv-modules.mk b/gen-gconv-modules.mk
+new file mode 100644
+index 0000000000000000..046721a7a7bf460c
+--- /dev/null
++++ b/gen-gconv-modules.mk
+@@ -0,0 +1,6 @@
++# defines target $(gen-gconv-modules) that ensures gconv-modules are available
++
++gen-gconv-modules := $(common-objpfx)iconvdata/gconv-modules
++
++$(gen-gconv-modules):
++	$(MAKE) -C ../iconvdata subdir=iconvdata $@
+diff --git a/localedata/Makefile b/localedata/Makefile
+index aae66b7807cec21e..d41b98a5c863eca7 100644
+--- a/localedata/Makefile
++++ b/localedata/Makefile
+@@ -179,7 +179,7 @@ install-others := $(addprefix $(inst_i18ndir)/, \
+ 			      $(locales))
+ endif
+ 
+-tests: $(objdir)/iconvdata/gconv-modules
++tests: $(gen-gconv-modules)
+ 
+ tests-static += tst-langinfo-newlocale-static tst-langinfo-setlocale-static
+ 
+@@ -286,6 +286,7 @@ LOCALES := \
+ 	$(NULL)
+ 
+ include ../gen-locales.mk
++include ../gen-gconv-modules.mk
+ endif
+ 
+ include ../Rules
+@@ -441,6 +442,3 @@ $(objpfx)mtrace-tst-leaks.out: $(objpfx)tst-leaks.out
+ 
+ bug-setlocale1-ENV-only = LOCPATH=$(objpfx) LC_CTYPE=de_DE.UTF-8
+ bug-setlocale1-static-ENV-only = $(bug-setlocale1-ENV-only)
+-
+-$(objdir)/iconvdata/gconv-modules:
+-	$(MAKE) -C ../iconvdata subdir=iconvdata $@
